@@ -59,7 +59,6 @@
     .workout-switch{display:flex;justify-content:center;gap:8px;margin:10px 0}
     .dr.sun{background:#F1EEE6;padding:8px}
     .plan-intro{margin-top:18px;padding-top:14px;border-top:1px solid var(--hl);font-size:17px;line-height:1.4}
-    .plan-intro h3{font-weight:400;font-size:24px;margin:10px 0 4px}
     .bike-card{background:rgba(107,30,30,.08)}
     .wod{margin-top:22px;padding-top:14px;border-top:1px solid var(--hl);text-align:center}.ww{font-size:38px;line-height:1.1;margin:6px 0;color:var(--ox)}.wod p{font-size:18px}.ls{margin-top:12px;font-size:20px;line-height:1.35}
     @media(min-width:900px){
@@ -229,7 +228,7 @@
       if(swap!==null){h+=`<div class="pc"><span class="lab">photo for goal ${swap+1}</span><label class="pill lab">upload<input type="file" accept="image/*" hidden data-i="${swap}"></label><input class="url" id="photoUrl" placeholder="paste an image link"><button class="pill lab" data-action="url" data-i="${swap}">use link</button></div>`}
       h+='<ol class="goals">';
       gs.forEach((g,i)=>{const parts=g.deadline.split("-");h+=`<li><span class="num">${i+1}</span><span class="sc">${esc(g.name)}</span><span class="lab">${MN[+parts[1]-1].slice(0,3)} ${parts[0]}</span><button class="pill lab" data-action="goal" data-i="${i}">view plan</button></li>`});
-      h+='</ol><div class="plan-intro"><p class="it">'+esc(window.VISION_PLAN_INFO.subtitle)+'</p><h3>how to read this</h3><p>'+esc(window.VISION_PLAN_INFO.howToRead)+'</p><p style="margin-top:8px">'+esc(window.VISION_PLAN_INFO.goalsSummary)+'</p></div>';
+      h+='</ol><div class="plan-intro"><p class="it">'+esc(window.VISION_PLAN_INFO.subtitle)+'</p><p>'+esc(window.VISION_PLAN_INFO.howToRead)+'</p><p style="margin-top:8px">'+esc(window.VISION_PLAN_INFO.goalsSummary)+'</p></div>';
       return h;
     }
     function renderToday(){
