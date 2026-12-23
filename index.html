@@ -55,6 +55,7 @@
     .workout-list input{width:18px;height:18px;accent-color:var(--ox)}
     .workout-list .lab{font-size:10px}
     .workout-link{margin-top:7px}
+    .workout-switch{display:flex;justify-content:center;gap:8px;margin:10px 0}
     .wod{margin-top:22px;padding-top:14px;border-top:1px solid var(--hl);text-align:center}.ww{font-size:38px;line-height:1.1;margin:6px 0;color:var(--ox)}.wod p{font-size:18px}.ls{margin-top:12px;font-size:20px;line-height:1.35}
     @media(min-width:900px){
       body{padding-top:26px}nav{max-width:1100px}
@@ -164,6 +165,12 @@
     const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
     function persist(){try{localStorage.setItem("vb27",JSON.stringify(saved))}catch(e){}}
     function short(d){return d.getDate()+" "+MN[d.getMonth()].slice(0,3)}
+    function nextStrengthDay(d,weekday){
+      const next=new Date(d);
+      next.setHours(0,0,0,0);
+      next.setDate(next.getDate()+((weekday-next.getDay()+7)%7));
+      return next;
+    }
     function wordFor(d){const n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);return words[Math.abs(n*37)%words.length]}
     function currentTasks(d){
       const k=key(d), existing=saved.days[k];
@@ -235,7 +242,7 @@
     function renderWorkout(){
       const weekday=selected.getDay(),exercises=strengthWorkouts[weekday];
       const k=key(selected),checked=saved.workouts?.[k]||[];
-      let h=`<button class="pill lab" data-action="backtoday">‹ back to today</button><h2 style="margin-top:14px"><span class="sc">${weekday===2?"tuesday":"thursday"}</span> strength checklist</h2><p class="it" style="text-align:center;margin-bottom:12px">${MN[selected.getMonth()]} ${selected.getDate()}, ${selected.getFullYear()}</p><ul class="workout-list">`;
+      let h=`<button class="pill lab" data-action="backtoday">‹ back to today</button><h2 style="margin-top:14px"><span class="sc">strength</span> workout checklist</h2><div class="workout-switch"><button class="pill lab" data-action="workoutday" data-day="2">tuesday plan</button><button class="pill lab" data-action="workoutday" data-day="4">thursday plan</button></div><p class="it" style="text-align:center;margin-bottom:12px">${WD[weekday]} · ${MN[selected.getMonth()]} ${selected.getDate()}, ${selected.getFullYear()}</p><ul class="workout-list">`;
       const isToday=selected.toDateString()===today().toDateString();
       exercises.forEach(([name,reps],i)=>{h+=`<li><input type="checkbox" data-exercise="${i}" aria-label="complete ${esc(name)}"${checked[i]?" checked":""}${isToday?"":" disabled"}><span>${esc(name)}</span><span class="lab">${reps}</span></li>`});
       h+=`</ul><p class="it" style="text-align:center">check off each exercise as you finish it.</p>`;
@@ -260,14 +267,22 @@
       document.getElementById("book").dataset.v=view;
       document.getElementById("L").innerHTML=renderCover();
       document.getElementById("R").innerHTML=view==="goal"?renderGoal():view==="log"?renderLog():view==="edit"?renderEdit():view==="workout"?renderWorkout():renderToday();
-      document.getElementById("nav").innerHTML=[["cover","cover"],["today","today"],["log","log"],["edit","edit goals"]].map(x=>`<button class="lab ${view===x[0]||(view==="goal"&&x[0]==="cover")?"on":""}" data-action="nav" data-v="${x[0]}">${x[1]}</button>`).join("");
+      document.getElementById("nav").innerHTML=[["cover","cover"],["today","today"],["workout","workouts"],["log","log"],["edit","edit goals"]].map(x=>`<button class="lab ${view===x[0]||(view==="goal"&&x[0]==="cover")?"on":""}" data-action="nav" data-v="${x[0]}">${x[1]}</button>`).join("");
     }
     document.addEventListener("click",e=>{
       const b=e.target.closest("[data-action]");if(!b)return;const i=+b.dataset.i,a=b.dataset.action;
-      if(a==="nav"){view=b.dataset.v;if(view==="today")selected=today()}
+      if(a==="nav"){
+        view=b.dataset.v;
+        if(view==="today")selected=today();
+        else if(view==="workout"&&selected.getDay()!==2&&selected.getDay()!==4){
+          const tuesday=nextStrengthDay(selected,2),thursday=nextStrengthDay(selected,4);
+          selected=tuesday<thursday?tuesday:thursday;
+        }
+      }
       else if(a==="goal"){view="goal";gi=i}
       else if(a==="swap"){swap=swap===i?null:i}
       else if(a==="workout"){view="workout"}
+      else if(a==="workoutday"){selected=nextStrengthDay(selected,+b.dataset.day)}
       else if(a==="backtoday"){view="today"}
       else if(a==="day"){selected.setDate(selected.getDate()+(+b.dataset.d));selected=new Date(selected)}
       else if(a==="check"){if(selected.toDateString()!==today().toDateString())return;const k=key(selected),r=saved.days[k]||{tasks:currentTasks(selected),done:[false,false,false]};r.done[+b.dataset.j]=!r.done[+b.dataset.j];saved.days[k]=r;saved.log.unshift({t:Date.now(),m:r.done[+b.dataset.j]?"checked: "+r.tasks[+b.dataset.j].text:"unchecked: "+r.tasks[+b.dataset.j].text});persist()}
