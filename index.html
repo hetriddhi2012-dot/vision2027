@@ -50,6 +50,11 @@
     .ed{padding:12px 0;border-top:1px solid var(--hl);display:grid;gap:8px}
     .ed input{border:0;border-bottom:1px solid var(--ink);background:none;padding:4px 0}
     .ph{height:70px;width:56px;border:1px solid var(--ink);background:#e9e8e2 center/cover}
+    .workout-list{list-style:none;padding:0;margin:12px 0}
+    .workout-list li{display:grid;grid-template-columns:24px 1fr auto;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--hl);font-size:17px}
+    .workout-list input{width:18px;height:18px;accent-color:var(--ox)}
+    .workout-list .lab{font-size:10px}
+    .workout-link{margin-top:7px}
     .wod{margin-top:22px;padding-top:14px;border-top:1px solid var(--hl);text-align:center}.ww{font-size:38px;line-height:1.1;margin:6px 0;color:var(--ox)}.wod p{font-size:18px}.ls{margin-top:12px;font-size:20px;line-height:1.35}
     @media(min-width:900px){
       body{padding-top:26px}nav{max-width:1100px}
@@ -127,6 +132,30 @@
       ["wabi-sabi","japanese","beauty in what is imperfect and impermanent","Stop waiting to be perfect. Your rough drafts and slow progress already count."],
       ["kaizen","japanese","continuous small improvement","You don't need a giant leap. Getting a little better each day is how big things change."]
     ];
+    const strengthWorkouts={
+      2:[
+        ["Cable Chest Fly","2 × 10"],
+        ["Single Arm Row","2 × 8 each"],
+        ["Hammer Curl","2 × 10"],
+        ["Concentration Curl","2 × 8 each"],
+        ["Lateral Raise","2 × 8"],
+        ["Triceps Extension","2 × 8"],
+        ["Dead Bugs","2 × 8 each"],
+        ["Lateral Woodchop","2 × 8 each"],
+        ["Plank","2 × 15–20 sec"]
+      ],
+      4:[
+        ["Glute Bridges","2 × 12"],
+        ["Bodyweight Squats","2 × 8"],
+        ["Reverse Lunges","2 × 6 each"],
+        ["Wall Sits","2 × 20 sec"],
+        ["High Cable Row","2 × 8"],
+        ["Bent Over Row","2 × 8"],
+        ["Pulse-Ups","2 × 8"],
+        ["Climber Taps","2 × 8 each"],
+        ["Plank","2 × 15–20 sec"]
+      ]
+    };
     let view="today",gi=0,swap=null,selected=new Date();
     let saved={goals:goals.map(g=>({...g})),days:{},log:[]};
     try{saved={...saved,...JSON.parse(localStorage.getItem("vb27")||"{}")}}catch(e){}
@@ -138,31 +167,32 @@
     function wordFor(d){const n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);return words[Math.abs(n*37)%words.length]}
     function currentTasks(d){
       const k=key(d), existing=saved.days[k];
-      if(existing?.tasks)return existing.tasks;
-
       const gs=saved.goals||goals;
       const dateSeed=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);
       let order=[0,1,2,3,4].sort((a,b)=>((a*53+dateSeed*37)%17)-((b*53+dateSeed*37)%17));
       const sunday=d.getDay()===0;
-      const goalFitness=d.getDay()===2||d.getDay()===4;
       if(sunday)order=[3,2,4];
-      if(goalFitness)order=[1,3,2];
-
-      return order.slice(0,3).map((goal,slot)=>{
+      let tasks=(existing?.tasks||order.slice(0,3).map((goal,slot)=>{
         const g=gs[goal];
         let text,gain;
         if(sunday&&goal===3){text="do your sunday reset: plan the week ahead";gain=20}
         else if(sunday&&goal===2){text="write next week's top three";gain=10}
-        else if(goalFitness&&goal===1){text=d.getDay()===2?"do your ifit full-body workout":"ride the indoor bike for 20 steady minutes";gain=25}
-        else if(goalFitness&&goal===3){text="plan tomorrow and check your aligners are in";gain=10}
-        else if(goalFitness&&goal===2){text="start today's assignment before anything else";gain=10}
         else{
           const action=g.actions[dateSeed%g.actions.length];
           text=action[slot+1];
           gain=[25,15,10][slot];
         }
         return {goal,text,min:gain};
-      });
+      }));
+
+      const weekday=d.getDay();
+      if(weekday===2||weekday===4||weekday===3||weekday===6){
+        const fitnessTask=weekday===2||weekday===4
+          ?{goal:1,text:"do your "+(weekday===2?"tuesday":"thursday")+" strength training",min:25,type:"strength"}
+          :{goal:1,text:"ride the indoor bike for 15 minutes",min:15,type:"bike"};
+        tasks=[fitnessTask,...tasks.filter(task=>task.goal!==1).slice(0,2)];
+      }
+      return tasks;
     }
     function renderCover(){
       let h='<div class="hero"><span class="sc">your</span><b>2027</b><span class="sc">vision</span></div><div class="grid">';
@@ -180,7 +210,7 @@
       const next=new Date(selected);next.setDate(next.getDate()+1);
       let h=`<div class="dr"><button class="nb it" data-action="day" data-d="-1"><span class="lab">‹ back</span><b>${short(prev)}</b></button><div class="bd"><span class="lab">${WD[selected.getDay()]}</span><b>${selected.getDate()}</b><span class="it">${MN[selected.getMonth()]} ${selected.getFullYear()}</span></div><button class="nb it" data-action="day" data-d="1"><span class="lab">next ›</span><b>${short(next)}</b></button></div><h2><span class="sc">today's</span> 3 things</h2>`;
       const tasks=currentTasks(selected);
-      tasks.forEach((x,j)=>{h+=`<div class="card" data-action="check" data-j="${j}"><span class="sc">${esc((saved.goals||goals)[x.goal].name)}</span><p>${esc(x.text)}</p><span class="lab">${x.min} min</span>${done[j]?'<i class="stamp">done</i>':""}</div>`});
+      tasks.forEach((x,j)=>{h+=`<div class="card"${x.type==="strength"?'':` data-action="check" data-j="${j}"`}><span class="sc">${esc((saved.goals||goals)[x.goal].name)}</span><p>${esc(x.text)}</p><span class="lab">${x.min} min</span>${x.type==="strength"?'<br><button class="pill lab workout-link" data-action="workout">open workout checklist</button>':done[j]?'<i class="stamp">done</i>':""}</div>`});
       h+='<div class="dots">';
       let streakCount=0;
       for(let i=13;i>=0;i--){
@@ -202,6 +232,15 @@
       h+=`<div class="wod"><span class="lab">word of the day · ${w[1]}</span><div class="ww">${w[0]}</div><p class="it">${w[2]}</p><p class="ls"><span class="lab">lesson</span><br>${w[3]}</p></div>`;
       return h;
     }
+    function renderWorkout(){
+      const weekday=selected.getDay(),exercises=strengthWorkouts[weekday];
+      const k=key(selected),checked=saved.workouts?.[k]||[];
+      let h=`<button class="pill lab" data-action="backtoday">‹ back to today</button><h2 style="margin-top:14px"><span class="sc">${weekday===2?"tuesday":"thursday"}</span> strength checklist</h2><p class="it" style="text-align:center;margin-bottom:12px">${MN[selected.getMonth()]} ${selected.getDate()}, ${selected.getFullYear()}</p><ul class="workout-list">`;
+      const isToday=selected.toDateString()===today().toDateString();
+      exercises.forEach(([name,reps],i)=>{h+=`<li><input type="checkbox" data-exercise="${i}" aria-label="complete ${esc(name)}"${checked[i]?" checked":""}${isToday?"":" disabled"}><span>${esc(name)}</span><span class="lab">${reps}</span></li>`});
+      h+=`</ul><p class="it" style="text-align:center">check off each exercise as you finish it.</p>`;
+      return h;
+    }
     function renderGoal(){
       const g=(saved.goals||goals)[gi];
       let h=`<div class="sc gh">${esc(g.name)}</div><p class="lab" style="margin:6px 0 10px">month 1 of ${g.actions.length}</p>`;
@@ -220,7 +259,7 @@
     function render(){
       document.getElementById("book").dataset.v=view;
       document.getElementById("L").innerHTML=renderCover();
-      document.getElementById("R").innerHTML=view==="goal"?renderGoal():view==="log"?renderLog():view==="edit"?renderEdit():renderToday();
+      document.getElementById("R").innerHTML=view==="goal"?renderGoal():view==="log"?renderLog():view==="edit"?renderEdit():view==="workout"?renderWorkout():renderToday();
       document.getElementById("nav").innerHTML=[["cover","cover"],["today","today"],["log","log"],["edit","edit goals"]].map(x=>`<button class="lab ${view===x[0]||(view==="goal"&&x[0]==="cover")?"on":""}" data-action="nav" data-v="${x[0]}">${x[1]}</button>`).join("");
     }
     document.addEventListener("click",e=>{
@@ -228,6 +267,8 @@
       if(a==="nav"){view=b.dataset.v;if(view==="today")selected=today()}
       else if(a==="goal"){view="goal";gi=i}
       else if(a==="swap"){swap=swap===i?null:i}
+      else if(a==="workout"){view="workout"}
+      else if(a==="backtoday"){view="today"}
       else if(a==="day"){selected.setDate(selected.getDate()+(+b.dataset.d));selected=new Date(selected)}
       else if(a==="check"){if(selected.toDateString()!==today().toDateString())return;const k=key(selected),r=saved.days[k]||{tasks:currentTasks(selected),done:[false,false,false]};r.done[+b.dataset.j]=!r.done[+b.dataset.j];saved.days[k]=r;saved.log.unshift({t:Date.now(),m:r.done[+b.dataset.j]?"checked: "+r.tasks[+b.dataset.j].text:"unchecked: "+r.tasks[+b.dataset.j].text});persist()}
       else if(a==="url"){const u=document.getElementById("photoUrl").value.trim();if(u){(saved.goals||goals)[i].photo=u;swap=null;persist();saved.goals=saved.goals||goals}}
@@ -235,7 +276,23 @@
       render();
     });
     document.addEventListener("change",e=>{
-      const f=e.target;if(f.type!=="file"||!f.files[0])return;const i=+f.dataset.i,reader=new FileReader();
+      const f=e.target;
+      if(f.dataset.exercise!==undefined){
+        const i=+f.dataset.exercise,k=key(selected),weekday=selected.getDay();
+        saved.workouts=saved.workouts||{};
+        saved.workouts[k]=saved.workouts[k]||strengthWorkouts[weekday].map(()=>false);
+        saved.workouts[k][i]=f.checked;
+        const r=saved.days[k]||{tasks:currentTasks(selected),done:[false,false,false]};
+        const taskIndex=r.tasks.findIndex(task=>task.type==="strength");
+        const completed=saved.workouts[k].every(Boolean);
+        if(taskIndex>=0)r.done[taskIndex]=completed;
+        saved.days[k]=r;
+        if(completed){
+          saved.log.unshift({t:Date.now(),m:"completed "+(weekday===2?"tuesday":"thursday")+" strength workout"});
+        }
+        persist();render();return;
+      }
+      if(f.type!=="file"||!f.files[0])return;const i=+f.dataset.i,reader=new FileReader();
       reader.onload=()=>{const img=new Image();img.onload=()=>{const s=Math.min(1,800/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);(saved.goals||goals)[i].photo=c.toDataURL("image/jpeg",".82");saved.goals=saved.goals||goals;swap=null;persist();render()};img.src=reader.result};reader.readAsDataURL(f.files[0]);
     });
     selected=today();render();
