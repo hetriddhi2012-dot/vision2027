@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>2027 vision binder</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=IM+Fell+English:ital@0;1&family=DM+Mono&family=Cormorant+Garamond:ital@1&family=Cardo&display=swap" rel="stylesheet">
+  <style>
+    :root{--p:#F4F3EF;--ink:#26231f;--ox:#6B1E1E;--hl:rgba(38,35,31,.2);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+    *{box-sizing:border-box;margin:0}
+    body{font-family:'IM Fell English',Georgia,serif;color:var(--ink);text-transform:lowercase;padding:14px 10px 24px;min-height:100vh;background:#c8cce0 radial-gradient(60% 50% at 12% 8%,#a9b3e2,transparent 70%),radial-gradient(55% 45% at 92% 28%,#dcdee8,transparent 70%),radial-gradient(60% 50% at 40% 100%,#b5b7c8,transparent 70%),radial-gradient(40% 40% at 85% 92%,#c0c8ee,transparent 70%);background-attachment:fixed}
+    button,input{font:inherit;color:inherit;text-transform:inherit}
+    button{background:none;border:0;cursor:pointer}
+    #noise{position:fixed;inset:0;width:100%;height:100%;opacity:.4;pointer-events:none;mix-blend-mode:multiply}
+    .lab{font-family:'DM Mono',monospace;text-transform:uppercase;font-size:11px;letter-spacing:.12em}
+    .sc{font-family:'Pinyon Script',cursive,serif}
+    .it{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic}
+    nav{max-width:480px;margin:0 auto 14px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+    nav button{padding:6px 10px;border:1px solid rgba(38,35,31,.35);background:rgba(244,243,239,.6);border-radius:20px}
+    nav button.on{background:var(--ox);color:var(--paper);border-color:var(--ox)}
+    #book{position:relative;max-width:480px;margin:0 auto;background:var(--paper);border:1px solid var(--hl);padding:40px 20px 28px;min-height:70vh;box-shadow:0 1px 6px rgba(0,0,0,.08)}
+    .rings{position:absolute;top:-10px;left:0;right:0;display:flex;justify-content:center;gap:64px;z-index:2}
+    .ring{width:14px;height:32px;border-radius:8px;border:2px solid #9b9da5;background:linear-gradient(90deg,#fafbfc,#a9abb4 55%,#eceef2);box-shadow:inset 0 0 2px #fff,0 1px 2px rgba(0,0,0,.2)}
+    #book[data-v="cover"] .right,#book:not([data-v="cover"]) .left{display:none}
+    .hero{display:flex;align-items:baseline;justify-content:center;gap:10px;line-height:1;margin-bottom:16px}
+    .hero .sc{font-size:50px}.hero b{font-weight:400;font-size:30px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:2px 6px}
+    .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+    .tile{position:relative;aspect-ratio:4/5;grid-column:span 2;border:1px solid var(--ink);background:#e9e8e2 center/cover;display:flex;align-items:center;justify-content:center;cursor:pointer}
+    .tile:nth-child(-n+2){grid-column:span 3;aspect-ratio:1}
+    .tile .sw{position:absolute;bottom:4px;right:4px;background:rgba(244,243,239,.85);padding:2px 5px;font-size:9px}
+    .pc{margin:12px 0;padding:10px;border:1px solid var(--hl);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .pc input.url{flex:1;min-width:120px;border:0;border-bottom:1px solid var(--ink);background:none;padding:4px 0}
+    .pill{display:inline-block;border:1px solid var(--ox);color:var(--ox);border-radius:20px;padding:3px 10px;cursor:pointer;font-size:10px}
+    .goals{list-style:none;padding:0;margin-top:16px}
+    .goals li{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--hl)}
+    .goals .num{font-size:22px;width:20px}.goals .sc{font-size:25px;flex:1;line-height:1.1}
+    .dr{display:flex;align-items:center;justify-content:space-between;margin:6px 0 18px}
+    .nb{text-align:center;padding:6px;opacity:.7}.nb b{display:block;font-weight:400;font-size:24px}
+    .bd{text-align:center}.bd b{display:block;font-weight:400;font-size:84px;line-height:.95}
+    h2{font-weight:400;font-size:24px;text-align:center;margin-bottom:12px}h2 .sc{font-size:40px}
+    .card{position:relative;border:1px solid var(--ink);padding:12px 14px;margin-bottom:10px;cursor:pointer;background:rgba(255,255,255,.35)}
+    .card .sc{font-size:24px;color:var(--ox);line-height:1}.card p{font-size:18px;margin:4px 0}
+    .stamp{position:absolute;right:12px;top:50%;margin-top:-18px;transform:rotate(-9deg);border:2px solid var(--ox);color:var(--ox);padding:4px 10px;font:20px 'DM Mono',monospace;text-transform:uppercase;letter-spacing:.1em;background:rgba(244,243,239,.6)}
+    .dots{display:flex;gap:6px;justify-content:center;margin:16px 0 6px;flex-wrap:wrap}
+    .dots i{width:13px;height:13px;border-radius:50%;border:1px solid var(--ink)}.dots i.f{background:var(--ox);border-color:var(--ox)}
+    .gh{font-size:54px;line-height:1.05;color:var(--ox)}
+    .row{display:grid;grid-template-columns:78px 1fr;gap:10px;padding:12px 0;border-top:1px solid var(--hl)}
+    .row.cur{color:var(--ox)}.row h4{font-weight:400;font-size:18px}.row ul{margin:4px 0 0 16px;font-size:15px}
+    .lg{padding:8px 0;border-top:1px solid var(--hl);font-size:15px}
+    .ed{padding:12px 0;border-top:1px solid var(--hl);display:grid;gap:8px}
+    .ed input{border:0;border-bottom:1px solid var(--ink);background:none;padding:4px 0}
+    .ph{height:70px;width:56px;border:1px solid var(--ink);background:#e9e8e2 center/cover}
+    .wod{margin-top:22px;padding-top:14px;border-top:1px solid var(--hl);text-align:center}.ww{font-size:38px;line-height:1.1;margin:6px 0;color:var(--ox)}.wod p{font-size:18px}.ls{margin-top:12px;font-size:20px;line-height:1.35}
+    @media(min-width:900px){
+      body{padding-top:26px}nav{max-width:1100px}
+      #book{max-width:1100px;display:grid;grid-template-columns:1fr 1fr;padding:0;min-height:700px}
+      #book .left,#book .right{display:block!important;padding:44px 48px}.right{border-left:1px solid var(--hl)}
+      .rings{top:0;bottom:0;left:50%;right:auto;margin-left:-16px;flex-direction:column;justify-content:space-evenly;gap:0}.ring{width:32px;height:14px}
+      .hero .sc{font-size:64px}
+    }
+  </style>
+</head>
+<body>
+  <svg id="noise"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2"/><feColorMatrix values="0 0 0 0 .45 0 0 0 0 .45 0 0 0 0 .5 0 0 0 .55 0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
+  <nav id="nav"></nav>
+  <div id="book" data-v="today">
+    <div class="rings"><div class="ring"></div><div class="ring"></div><div class="ring"></div></div>
+    <section class="left" id="L"></section>
+    <section class="right" id="R"></section>
+  </div>
+  <script>
+    const goals=[
+      {name:"mealmitra launch",deadline:"2027-06",photo:"",easy:false,month:0,actions:[
+        ["foundation and reliability","fix the supabase auth bundling issue","test sign-up, sign-in and session persistence","show a dash instead of 0 kcal when unanalyzed"],
+        ["recipe database","audit recipes and set canonical cuisine names","add ten recipes with written sources and urls","remove duplicate and near-duplicate recipes"],
+        ["meal planning","improve personalized daily meal suggestions","make plans respect allergies and dietary filters","improve grocery lists from planned meals"],
+        ["mitra and lifestyle","make mitra's replies warm and contextual","improve hydration and habit tracking","refine smart tips and craving swaps"],
+        ["design and family","finalize logo, colors and typography","polish onboarding and mobile layouts","improve the family plan experience"],
+        ["testing and launch","run a full end-to-end test","set up custom domain and landing page","run a small beta with real users"]
+      ]},
+      {name:"lose weight, build muscle",deadline:"2027-05",photo:"",easy:false,month:0,actions:[
+        ["start from scratch, gently","do your ifit beginner strength workout","ride the indoor bike for ten easy minutes","note how you ate and felt today"],
+        ["twice a week, steady","do your ifit full-body workout","ride the indoor bike for 15 minutes","note your energy and sleep today"],
+        ["add strength","do your ifit strength workout, add weight slowly","do 15 minutes of core and mobility","plan your next ifit workout"],
+        ["push a little harder","do your ifit workout, add one rep","ride the indoor bike for 20 steady minutes","write one thing you can do now"],
+        ["lock in the routine","do your full ifit strength workout","do 20 minutes of indoor biking with intervals","write what worked for you this month"]
+      ]},
+      {name:"lock in good habits",deadline:"2027-08",photo:"",easy:false,month:0,actions:[
+        ["do it the day you get it","start today's assignment before anything else","eat only one planned snack today","set a social media limit on your phone"],
+        ["no pile-ups","finish one assignment the day you get it","plate your snack and sit down to eat it","thank your parents for one thing"],
+        ["start the moment it arrives","do the first ten minutes right away","pair your snack with protein, like nuts or curd","delete one distracting app this week"],
+        ["beat the urge to wait","start your assignment before checking your phone","decide your snack before opening the cupboard","listen without interrupting for five minutes"],
+        ["stay ahead","finish assignments before dinner","wait ten minutes before any second snack","swap one scroll session for a walk"],
+        ["keep the chain going","do every assignment the day you get it","keep to one snack a day, even when busy","do one helpful thing for your parents"],
+        ["make it effortless","do homework in your usual spot and time","eat your snack slowly, no screen","keep your phone out of bed tonight"],
+        ["own your habit","finish today's work the day it arrives","forgive a slip-up and reset at your next meal","tell your parents what you are proud of"]
+      ]},
+      {name:"independence and self-discipline",deadline:"2027-12",photo:"",easy:false,month:0,actions:[
+        ["build the routine","read ten pages of your first book","write a morning routine and keep your aligners in","text a family member something kind"],
+        ["read every day","read twenty minutes before bed","plan tomorrow and check your aligners are in","call or text a friend"],
+        ["3 books completed","finish book three and note your favorite part","write your top three for the week","book one hobby hour this week"],
+        ["own your schedule","read your next book for twenty minutes","plan your own week and set an aligner reminder","spend ten minutes with your family"],
+        ["make it automatic","read before you open social media","do your morning routine, then check aligners","message a friend you miss"],
+        ["6 books completed","finish book six and write one takeaway","review the month and set a small goal","do a hobby you enjoy for twenty minutes"],
+        ["stay independent","read twenty minutes, no phone nearby","plan tomorrow yourself and check aligners are in","plan a get-together with a friend"],
+        ["protect your time","read one chapter before bed","block out your week on paper","ask your family about their week"],
+        ["9 books completed","finish book nine and note what stuck","review your routine and keep aligners in","do a hobby you love this week"],
+        ["keep the rhythm","read twenty minutes on your own schedule","do your morning routine without reminders","call or visit someone you care about"],
+        ["finish strong","read toward your last book of the year","plan december on one page","thank a friend or family member today"],
+        ["12 books completed","finish book twelve and celebrate","review the year and your routines","plan your 2028 reading list"]
+      ]},
+      {name:"finish intro to psychology",deadline:"2027-06",photo:"",easy:false,month:0,actions:[
+        ["history, approaches, research","finish module 1 lessons from 1.2 onward","answer ten questions on research methods","make flashcards for key psychologists"],
+        ["brain, senses, consciousness","watch lessons on the brain and nervous system","quiz yourself on sensation and perception","make flashcards for brain parts"],
+        ["learning and memory","watch lessons on learning and conditioning","answer questions on memory and thinking","make flashcards for conditioning terms"],
+        ["development and motivation","watch lessons on development and motivation","quiz yourself on emotion and stress","review flashcards for ten minutes"],
+        ["personality, disorders, social","watch lessons on personality and disorders","answer practice questions on social psychology","review all your flashcards so far"],
+        ["review and exam","take a full timed practice test","review every wrong answer","schedule or confirm your clep exam"]
+      ]}
+    ];
+    const MN=["january","february","march","april","may","june","july","august","september","october","november","december"];
+    const WD=["sunday","monday","tuesday","wednesday","thursday","friday","saturday"];
+    const words=[
+      ["ikigai","japanese","a reason to get up in the morning","Your purpose doesn't have to be huge. Find what pulls you out of bed and give it a little time every day."],
+      ["majime","japanese","an earnest, reliable person who gets things done without drama","Be the person who quietly follows through. Reliability earns more respect than talent."],
+      ["shibui","japanese","quiet, understated beauty","Real polish is simple. Do fewer things, and do them with care."],
+      ["wabi-sabi","japanese","beauty in what is imperfect and impermanent","Stop waiting to be perfect. Your rough drafts and slow progress already count."],
+      ["kaizen","japanese","continuous small improvement","You don't need a giant leap. Getting a little better each day is how big things change."]
+    ];
+    let view="today",gi=0,swap=null,selected=new Date();
+    let saved={goals:goals.map(g=>({...g})),days:{},log:[]};
+    try{saved={...saved,...JSON.parse(localStorage.getItem("vb27")||"{}")}}catch(e){}
+    const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+    const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    function persist(){try{localStorage.setItem("vb27",JSON.stringify(saved))}catch(e){}}
+    function short(d){return d.getDate()+" "+MN[d.getMonth()].slice(0,3)}
+    function wordFor(d){const n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);return words[Math.abs(n*37)%words.length]}
+    function currentTasks(d){
+      const k=key(d), existing=saved.days[k];
+      if(existing?.tasks)return existing.tasks;
+
+      const gs=saved.goals||goals;
+      const dateSeed=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);
+      let order=[0,1,2,3,4].sort((a,b)=>((a*53+dateSeed*37)%17)-((b*53+dateSeed*37)%17));
+      const sunday=d.getDay()===0;
+      const goalFitness=d.getDay()===2||d.getDay()===4;
+      if(sunday)order=[3,2,4];
+      if(goalFitness)order=[1,3,2];
+
+      return order.slice(0,3).map((goal,slot)=>{
+        const g=gs[goal];
+        let text,gain;
+        if(sunday&&goal===3){text="do your sunday reset: plan the week ahead";gain=20}
+        else if(sunday&&goal===2){text="write next week's top three";gain=10}
+        else if(goalFitness&&goal===1){text=d.getDay()===2?"do your ifit full-body workout":"ride the indoor bike for 20 steady minutes";gain=25}
+        else if(goalFitness&&goal===3){text="plan tomorrow and check your aligners are in";gain=10}
+        else if(goalFitness&&goal===2){text="start today's assignment before anything else";gain=10}
+        else{
+          const action=g.actions[dateSeed%g.actions.length];
+          text=action[slot+1];
+          gain=[25,15,10][slot];
+        }
+        return {goal,text,min:gain};
+      });
+    }
+    function renderCover(){
+      let h='<div class="hero"><span class="sc">your</span><b>2027</b><span class="sc">vision</span></div><div class="grid">';
+      const gs=saved.goals||goals;
+      gs.forEach((g,i)=>{h+=`<div class="tile" data-action="swap" data-i="${i}" style="${g.photo?`background-image:url('${g.photo.replace(/'/g,"%27")}')`:""}">${g.photo?"":'<span class="lab">+ add photo</span>'}<button class="lab sw" data-action="swap" data-i="${i}">swap photo</button></div>`});
+      h+='</div>';
+      if(swap!==null){h+=`<div class="pc"><span class="lab">photo for goal ${swap+1}</span><label class="pill lab">upload<input type="file" accept="image/*" hidden data-i="${swap}"></label><input class="url" id="photoUrl" placeholder="paste an image link"><button class="pill lab" data-action="url" data-i="${swap}">use link</button></div>`}
+      h+='<ol class="goals">';
+      gs.forEach((g,i)=>{const parts=g.deadline.split("-");h+=`<li><span class="num">${i+1}</span><span class="sc">${esc(g.name)}</span><span class="lab">${MN[+parts[1]-1].slice(0,3)} ${parts[0]}</span><button class="pill lab" data-action="goal" data-i="${i}">view plan</button></li>`});
+      return h+'</ol>';
+    }
+    function renderToday(){
+      const k=key(selected),r=saved.days[k],done=r?.done||[false,false,false];
+      const prev=new Date(selected);prev.setDate(prev.getDate()-1);
+      const next=new Date(selected);next.setDate(next.getDate()+1);
+      let h=`<div class="dr"><button class="nb it" data-action="day" data-d="-1"><span class="lab">‹ back</span><b>${short(prev)}</b></button><div class="bd"><span class="lab">${WD[selected.getDay()]}</span><b>${selected.getDate()}</b><span class="it">${MN[selected.getMonth()]} ${selected.getFullYear()}</span></div><button class="nb it" data-action="day" data-d="1"><span class="lab">next ›</span><b>${short(next)}</b></button></div><h2><span class="sc">today's</span> 3 things</h2>`;
+      const tasks=currentTasks(selected);
+      tasks.forEach((x,j)=>{h+=`<div class="card" data-action="check" data-j="${j}"><span class="sc">${esc((saved.goals||goals)[x.goal].name)}</span><p>${esc(x.text)}</p><span class="lab">${x.min} min</span>${done[j]?'<i class="stamp">done</i>':""}</div>`});
+      h+='<div class="dots">';
+      let streakCount=0;
+      for(let i=13;i>=0;i--){
+        const d=new Date(selected);d.setDate(d.getDate()-i);
+        const day=saved.days[key(d)];
+        const complete=!!day?.done?.every(Boolean);
+        if(i===0&&complete)streakCount++;
+        h+=`<i class="${complete?"f":""}"></i>`;
+      }
+      for(let i=1;i<=60;i++){
+        const d=new Date(selected);d.setDate(d.getDate()-i);
+        const day=saved.days[key(d)];
+        if(day?.done?.every(Boolean))streakCount++;
+        else break;
+      }
+      h+='</div>';
+      h+=`<p style="text-align:center"><span class="lab">streak</span> <span style="font-size:22px">${streakCount}</span></p>`;
+      const w=wordFor(selected);
+      h+=`<div class="wod"><span class="lab">word of the day · ${w[1]}</span><div class="ww">${w[0]}</div><p class="it">${w[2]}</p><p class="ls"><span class="lab">lesson</span><br>${w[3]}</p></div>`;
+      return h;
+    }
+    function renderGoal(){
+      const g=(saved.goals||goals)[gi];
+      let h=`<div class="sc gh">${esc(g.name)}</div><p class="lab" style="margin:6px 0 10px">month 1 of ${g.actions.length}</p>`;
+      g.actions.forEach((m,k)=>{const y=2027,mn=k%12;h+=`<div class="row ${k===0?"cur":""}"><span class="lab">${MN[mn].slice(0,3)} ${y}</span><div><h4>${esc(m[0])}</h4><ul><li>${esc(m[1])}</li><li>${esc(m[2])}</li><li>${esc(m[3])}</li></ul></div></div>`});
+      return h;
+    }
+    function renderLog(){
+      return '<h2><span class="sc">the</span> log</h2>'+(saved.log.length?saved.log.map(x=>`<div class="lg"><span class="lab">${new Date(x.t).toLocaleString()}</span><br>${esc(x.m)}</div>`).join(""):'<p class="it">nothing yet.</p>');
+    }
+    function renderEdit(){
+      let h='<h2><span class="sc">edit</span> goals</h2>';
+      (saved.goals||goals).forEach((g,i)=>{h+=`<div class="ed"><span class="lab">goal ${i+1}</span><input id="n${i}" value="${esc(g.name)}"><span class="lab">deadline</span><input id="d${i}" type="month" value="${g.deadline}"><div class="ph" style="${g.photo?`background-image:url('${g.photo.replace(/'/g,"%27")}')`:""}"></div></div>`});
+      h+='<button class="pill lab" data-action="save" style="margin-top:12px;padding:8px 18px">save changes</button>';
+      return h;
+    }
+    function render(){
+      document.getElementById("book").dataset.v=view;
+      document.getElementById("L").innerHTML=renderCover();
+      document.getElementById("R").innerHTML=view==="goal"?renderGoal():view==="log"?renderLog():view==="edit"?renderEdit():renderToday();
+      document.getElementById("nav").innerHTML=[["cover","cover"],["today","today"],["log","log"],["edit","edit goals"]].map(x=>`<button class="lab ${view===x[0]||(view==="goal"&&x[0]==="cover")?"on":""}" data-action="nav" data-v="${x[0]}">${x[1]}</button>`).join("");
+    }
+    document.addEventListener("click",e=>{
+      const b=e.target.closest("[data-action]");if(!b)return;const i=+b.dataset.i,a=b.dataset.action;
+      if(a==="nav"){view=b.dataset.v;if(view==="today")selected=today()}
+      else if(a==="goal"){view="goal";gi=i}
+      else if(a==="swap"){swap=swap===i?null:i}
+      else if(a==="day"){selected.setDate(selected.getDate()+(+b.dataset.d));selected=new Date(selected)}
+      else if(a==="check"){if(selected.toDateString()!==today().toDateString())return;const k=key(selected),r=saved.days[k]||{tasks:currentTasks(selected),done:[false,false,false]};r.done[+b.dataset.j]=!r.done[+b.dataset.j];saved.days[k]=r;saved.log.unshift({t:Date.now(),m:r.done[+b.dataset.j]?"checked: "+r.tasks[+b.dataset.j].text:"unchecked: "+r.tasks[+b.dataset.j].text});persist()}
+      else if(a==="url"){const u=document.getElementById("photoUrl").value.trim();if(u){(saved.goals||goals)[i].photo=u;swap=null;persist();saved.goals=saved.goals||goals}}
+      else if(a==="save"){(saved.goals||goals).forEach((g,j)=>{g.name=document.getElementById("n"+j).value.trim()||g.name;g.deadline=document.getElementById("d"+j).value||g.deadline});saved.goals=saved.goals||goals;persist();view="today"}
+      render();
+    });
+    document.addEventListener("change",e=>{
+      const f=e.target;if(f.type!=="file"||!f.files[0])return;const i=+f.dataset.i,reader=new FileReader();
+      reader.onload=()=>{const img=new Image();img.onload=()=>{const s=Math.min(1,800/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);(saved.goals||goals)[i].photo=c.toDataURL("image/jpeg",".82");saved.goals=saved.goals||goals;swap=null;persist();render()};img.src=reader.result};reader.readAsDataURL(f.files[0]);
+    });
+    selected=today();render();
+  </script>
+</body>
+</html>
